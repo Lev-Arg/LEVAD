@@ -1,0 +1,130 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && (
+        request.auth.token.email_verified == true ||
+        request.auth.token.firebase.sign_in_provider == 'google.com'
+      );
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isOwnEmail(data) {
+      return isSignedIn() &&
+        request.auth.token.email is string &&
+        data.email == request.auth.token.email;
+    }
+
+    function isValidUser(data) {
+      return data.id is string && data.id.size() <= 128 &&
+        data.uid is string && data.uid.size() <= 128 &&
+        data.email is string && data.email.size() <= 254 &&
+        data.fullName is string && data.fullName.size() <= 100 &&
+        data.role in [
+          'PLATFORM_ADMIN',
+          'MANAGING_DIRECTOR',
+          'HEAD_TEACHER',
+          'BURSAR',
+          'CLASS_TEACHER',
+          'SECURITY_OFFICER',
+          'STOREKEEPER',
+          'PARENT',
+          'PENDING_VERIFICATION'
+        ] &&
+        data.status in ['ACTIVE', 'PENDING', 'SUSPENDED'] &&
+        data.schoolId is string && data.schoolId.size() <= 128;
+    }
+
+    function canUpdateOwnProfile(userId) {
+      return isOwner(userId) &&
+        isVerifiedUser() &&
+        isValidUser(request.resource.data) &&
+        request.resource.data.email == resource.data.email &&
+        request.resource.data.role == resource.data.role &&
+        request.resource.data.status == resource.data.status &&
+        request.resource.data.schoolId == resource.data.schoolId &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'fullName',
+          'avatarUrl',
+          'lastLoginAt',
+          'updatedAt'
+        ]);
+    }
+
+    match /test/connection {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    match /admins/{userId} {
+      allow read, write: if isAdmin();
+    }
+
+    match /staffProvisioning/{email} {
+      allow get: if isAdmin() ||
+        (isVerifiedUser() && request.auth.token.email == email);
+      allow list, write: if isAdmin();
+    }
+
+    match /users/{userId} {
+      allow get: if isAdmin() || isOwner(userId) || isOwnEmail(resource.data);
+      allow list: if isAdmin() || isOwnEmail(resource.data);
+      allow create: if isAdmin() && isValidUser(request.resource.data);
+      allow update: if isAdmin() || canUpdateOwnProfile(userId);
+      allow delete: if isAdmin();
+    }
+
+    // Legacy school collections lack reliable tenant and relationship metadata.
+    // Keep them administrator-only until their data and workflows move to
+    // backend functions with explicit school, role, and ownership checks.
+    match /students/{documentId} {
+      allow read, write: if isAdmin();
+    }
+    match /attendance/{documentId} {
+      allow read, write: if isAdmin();
+    }
+    match /visitors/{documentId} {
+      allow read, write: if isAdmin();
+    }
+    match /pickups/{documentId} {
+      allow read, write: if isAdmin();
+    }
+    match /messages/{documentId} {
+      allow read, write: if isAdmin();
+    }
+    match /payments/{documentId} {
+      allow read, write: if isAdmin();
+    }
+    match /inventory/{documentId} {
+      allow read, write: if isAdmin();
+    }
+    match /requisitions/{documentId} {
+      allow read, write: if isAdmin();
+    }
+    match /assets/{documentId} {
+      allow read, write: if isAdmin();
+    }
+    match /incidents/{documentId} {
+      allow read, write: if isAdmin();
+    }
+    match /audit_logs/{documentId} {
+      allow read, write: if isAdmin();
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1,0 +1,285 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Authenticated user profile and role mapping in the school administrative platform",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "email": { "type": "string" },
+        "fullName": { "type": "string", "maxLength": 100 },
+        "role": { "type": "string", "maxLength": 50 },
+        "status": { "type": "string", "maxLength": 32 },
+        "department": { "type": "string", "maxLength": 100 },
+        "staffIdNumber": { "type": "string", "maxLength": 64 },
+        "phone": { "type": "string", "maxLength": 32 },
+        "schoolId": { "type": "string", "maxLength": 128 },
+        "assignedBy": { "type": "string", "maxLength": 128 },
+        "assignedAt": { "type": "string" },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["id", "email", "fullName", "role", "schoolId"]
+    },
+    "Admin": {
+      "title": "Admin",
+      "description": "Administrator authority marker for Firestore security verification",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["email"]
+    },
+    "Student": {
+      "title": "Student",
+      "description": "Enrolled student biographical, academic, and guardian records",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "studentNumber": { "type": "string", "maxLength": 64 },
+        "firstName": { "type": "string", "maxLength": 50 },
+        "lastName": { "type": "string", "maxLength": 50 },
+        "classId": { "type": "string", "maxLength": 64 },
+        "className": { "type": "string", "maxLength": 64 },
+        "status": { "type": "string", "maxLength": 32 },
+        "dateOfBirth": { "type": "string" },
+        "gender": { "type": "string", "maxLength": 16 },
+        "bloodGroup": { "type": "string", "maxLength": 10 },
+        "allergies": { "type": "string", "maxLength": 200 },
+        "guardianName": { "type": "string", "maxLength": 100 },
+        "guardianPhone": { "type": "string", "maxLength": 32 },
+        "guardianEmail": { "type": "string", "maxLength": 100 },
+        "rfidBadgeId": { "type": "string", "maxLength": 64 },
+        "pickupPin": { "type": "string", "maxLength": 8 },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "studentNumber", "firstName", "lastName", "className", "status"]
+    },
+    "AttendanceRecord": {
+      "title": "AttendanceRecord",
+      "description": "Daily student roll call attendance record",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "studentId": { "type": "string" },
+        "studentName": { "type": "string", "maxLength": 100 },
+        "className": { "type": "string", "maxLength": 64 },
+        "date": { "type": "string", "maxLength": 32 },
+        "status": { "type": "string", "maxLength": 32 },
+        "timeRecorded": { "type": "string", "maxLength": 32 },
+        "notes": { "type": "string", "maxLength": 250 },
+        "recordedBy": { "type": "string", "maxLength": 100 }
+      },
+      "required": ["id", "studentId", "date", "status"]
+    },
+    "Visitor": {
+      "title": "Visitor",
+      "description": "Campus visitor check-in, identity verification, and badge management",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "visitorName": { "type": "string", "maxLength": 100 },
+        "idNumber": { "type": "string", "maxLength": 50 },
+        "phone": { "type": "string", "maxLength": 32 },
+        "purpose": { "type": "string", "maxLength": 200 },
+        "hostPerson": { "type": "string", "maxLength": 100 },
+        "badgeNumber": { "type": "string", "maxLength": 32 },
+        "status": { "type": "string", "maxLength": 32 },
+        "checkInTime": { "type": "string" },
+        "checkOutTime": { "type": "string" }
+      },
+      "required": ["id", "visitorName", "purpose", "status"]
+    },
+    "AuthorizedPickup": {
+      "title": "AuthorizedPickup",
+      "description": "Authorized dismissal proxy with cryptographic PIN for gate release",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "studentId": { "type": "string" },
+        "fullName": { "type": "string", "maxLength": 100 },
+        "relationship": { "type": "string", "maxLength": 50 },
+        "phone": { "type": "string", "maxLength": 32 },
+        "nationalIdNumber": { "type": "string", "maxLength": 32 },
+        "verificationPin": { "type": "string", "maxLength": 8 },
+        "validUntil": { "type": "string" },
+        "status": { "type": "string", "maxLength": 32 },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "studentId", "fullName", "phone", "verificationPin", "status"]
+    },
+    "SchoolMessage": {
+      "title": "SchoolMessage",
+      "description": "School circular or broadcast message for parents and staff",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "senderName": { "type": "string", "maxLength": 100 },
+        "senderRole": { "type": "string", "maxLength": 50 },
+        "targetAudience": { "type": "string", "maxLength": 50 },
+        "title": { "type": "string", "maxLength": 200 },
+        "content": { "type": "string", "maxLength": 4000 },
+        "priority": { "type": "string", "maxLength": 32 },
+        "category": { "type": "string", "maxLength": 32 },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "senderName", "title", "content", "priority", "category"]
+    },
+    "FinancePayment": {
+      "title": "FinancePayment",
+      "description": "Tuition and school fee payment transaction record",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "receiptNumber": { "type": "string", "maxLength": 50 },
+        "studentId": { "type": "string" },
+        "studentName": { "type": "string", "maxLength": 100 },
+        "amount": { "type": "number" },
+        "paymentMethod": { "type": "string", "maxLength": 50 },
+        "reference": { "type": "string", "maxLength": 100 },
+        "term": { "type": "string", "maxLength": 50 },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "receiptNumber", "amount", "paymentMethod"]
+    },
+    "InventoryItem": {
+      "title": "InventoryItem",
+      "description": "Campus store inventory item, stock level, and reorder threshold",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string", "maxLength": 100 },
+        "category": { "type": "string", "maxLength": 50 },
+        "quantity": { "type": "number" },
+        "unit": { "type": "string", "maxLength": 20 },
+        "minThreshold": { "type": "number" },
+        "location": { "type": "string", "maxLength": 100 }
+      },
+      "required": ["id", "name", "category", "quantity"]
+    },
+    "ProcurementRequisition": {
+      "title": "ProcurementRequisition",
+      "description": "Department purchase requisition with approval state",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "itemDescription": { "type": "string", "maxLength": 200 },
+        "department": { "type": "string", "maxLength": 50 },
+        "quantity": { "type": "number" },
+        "estimatedCost": { "type": "number" },
+        "requestedBy": { "type": "string", "maxLength": 100 },
+        "status": { "type": "string", "maxLength": 32 },
+        "approvalStage": { "type": "string", "maxLength": 50 },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "itemDescription", "quantity", "estimatedCost", "status"]
+    },
+    "InstitutionalAsset": {
+      "title": "InstitutionalAsset",
+      "description": "School fixed property, serial tag, custodian, and audit cycle",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "assetTag": { "type": "string", "maxLength": 50 },
+        "name": { "type": "string", "maxLength": 100 },
+        "serialNumber": { "type": "string", "maxLength": 100 },
+        "location": { "type": "string", "maxLength": 100 },
+        "custodianName": { "type": "string", "maxLength": 100 },
+        "condition": { "type": "string", "maxLength": 32 },
+        "purchaseCost": { "type": "number" },
+        "nextAuditDate": { "type": "string", "maxLength": 32 }
+      },
+      "required": ["id", "assetTag", "name", "condition", "location"]
+    },
+    "IncidentReport": {
+      "title": "IncidentReport",
+      "description": "Campus safety, safeguarding, and disciplinary incident report",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string", "maxLength": 200 },
+        "type": { "type": "string", "maxLength": 50 },
+        "severity": { "type": "string", "maxLength": 32 },
+        "location": { "type": "string", "maxLength": 100 },
+        "description": { "type": "string", "maxLength": 3000 },
+        "reportedBy": { "type": "string", "maxLength": 100 },
+        "status": { "type": "string", "maxLength": 32 },
+        "actionTaken": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "title", "type", "severity", "status"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable security and operations audit record",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "action": { "type": "string", "maxLength": 100 },
+        "actorName": { "type": "string", "maxLength": 100 },
+        "actorRole": { "type": "string", "maxLength": 50 },
+        "actorUid": { "type": "string", "maxLength": 128 },
+        "resourceType": { "type": "string", "maxLength": 50 },
+        "resourceId": { "type": "string", "maxLength": 128 },
+        "reason": { "type": "string", "maxLength": 500 },
+        "timestamp": { "type": "string" }
+      },
+      "required": ["id", "action", "actorName", "actorRole", "timestamp"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "User account documents mapped by Firebase Auth UID"
+    },
+    "/admins/{userId}": {
+      "schema": "Admin",
+      "description": "Administrator authority marker documents"
+    },
+    "/students/{studentId}": {
+      "schema": "Student",
+      "description": "Student roster and guardian information"
+    },
+    "/attendance/{recordId}": {
+      "schema": "AttendanceRecord",
+      "description": "Daily roll call records"
+    },
+    "/visitors/{visitorId}": {
+      "schema": "Visitor",
+      "description": "Campus visitors and gate pass records"
+    },
+    "/pickups/{pickupId}": {
+      "schema": "AuthorizedPickup",
+      "description": "Authorized student dismissal pickup PIN records"
+    },
+    "/messages/{messageId}": {
+      "schema": "SchoolMessage",
+      "description": "School notices and broadcast circulars"
+    },
+    "/payments/{paymentId}": {
+      "schema": "FinancePayment",
+      "description": "Tuition and school fee receipt records"
+    },
+    "/inventory/{itemId}": {
+      "schema": "InventoryItem",
+      "description": "Store inventory items and stock levels"
+    },
+    "/requisitions/{requisitionId}": {
+      "schema": "ProcurementRequisition",
+      "description": "Purchase requisitions and approvals"
+    },
+    "/assets/{assetId}": {
+      "schema": "InstitutionalAsset",
+      "description": "Equipment, tags, and asset register"
+    },
+    "/incidents/{incidentId}": {
+      "schema": "IncidentReport",
+      "description": "Safeguarding and incident logs"
+    },
+    "/audit_logs/{logId}": {
+      "schema": "AuditLog",
+      "description": "Institutional audit trail ledger"
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "LEVAD School Operations & Governance Platform",
+  "description": "Production-grade, multi-tenant School Operations, Identity, Security, Governance and Compliance platform.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
